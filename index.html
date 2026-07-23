@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة امتحانات اللغة الإنجليزية</title>
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --success-color: #27ae60;
+      --danger-color: #e74c3c;
+      --warning-color: #f39c12;
+      --dark-color: #2c3e50;
+      --light-bg: #f4f6f9;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--light-bg); margin: 0; padding: 20px; color: #333; }
+    
+    .container { 
+      max-width: 750px; 
+      margin: 0 auto; 
+      background: white; 
+      padding: 30px; 
+      border-radius: 16px; 
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08); 
+    }
+
+    h1, h2, h3, h4 { text-align: center; color: var(--dark-color); margin-bottom: 15px; }
+
+    .btn { 
+      background: var(--primary-color); 
+      color: white; 
+      border: none; 
+      padding: 12px 20px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 16px; 
+      font-weight: bold;
+      margin: 5px 0; 
+      width: 100%; 
+      transition: all 0.2s ease; 
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-success { background: var(--success-color); }
+    .btn-warning { background: var(--warning-color); }
+    .btn-danger { background: var(--danger-color); }
+    .btn-admin { background: var(--danger-color); width: auto; font-size: 14px; }
+
+    .input-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; }
+    input, select { 
+      width: 100%; 
+      padding: 12px; 
+      border: 1px solid #ccc; 
+      border-radius: 8px; 
+      font-size: 15px; 
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--primary-color); }
+
+    .hidden { display: none !important; }
+
+    .timer-box { 
+      background: #fff3cd; 
+      color: #856404; 
+      padding: 12px; 
+      border-radius: 8px; 
+      text-align: center; 
+      font-weight: bold; 
+      font-size: 20px; 
+      margin-bottom: 20px; 
+      border: 1px solid #ffeeba; 
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+    }
+
+    .question-card { 
+      background: #f8f9fa; 
+      padding: 18px; 
+      border-radius: 10px; 
+      margin-bottom: 15px; 
+      border-right: 5px solid var(--primary-color); 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+
+    .option-label { 
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0; 
+      background: white; 
+      padding: 12px; 
+      border-radius: 6px; 
+      border: 1px solid #ddd; 
+      cursor: pointer; 
+      transition: background 0.2s;
+    }
+    .option-label:hover { background: #eef7fc; }
+    .option-label input[type="radio"] { width: auto; margin: 0; }
+
+    .top-bar { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 20px; 
+      border-bottom: 2px solid #eee; 
+      padding-bottom: 12px; 
+    }
+
+    .review-card { 
+      background: #fff; 
+      padding: 14px; 
+      border-radius: 8px; 
+      margin-bottom: 12px; 
+      border: 1px solid #ddd; 
+    }
+    .correct-ans { color: var(--success-color); font-weight: bold; }
+    .user-ans { font-weight: bold; }
+    .wrong-text { color: var(--danger-color); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: center; font-size: 14px; }
+    th { background: #f2f2f2; font-weight: bold; }
+
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .btn-group .btn { flex: 1; min-width: 150px; }
+    
+    .delete-btn {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .delete-btn:hover { background: #c0392b; }
+
+    .teacher-badge {
+      background: #eef7fc;
+      border: 1px solid var(--primary-color);
+      color: var(--dark-color);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .stats-card {
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .student-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8f9fa;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #eee;
+    }
+  </style>
+
+  <!-- مكتبات Firebase 8 -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <h2>منصة اختبارات الإنجليزي 🎓</h2>
+    <button class="btn btn-admin" id="admin-btn" onclick="showAdminLogin()">لوحة المعلم 🔒</button>
+  </div>
+
+  <!-- 1. شاشة دخول الطالب -->
+  <div id="student-login-section">
+    <h3>أهلاً بك يا بطل! 👋</h3>
+    <p style="text-align:center; color:#666;">أدخل الكود الخاص بك للمتابعة:</p>
+    <div class="input-group">
+      <input type="text" id="student-code-input" placeholder="أدخل كود الطالب">
+    </div>
+    <button class="btn" onclick="checkStudentCode()">دخول</button>
+  </div>
+
+  <!-- 2. شاشة التأكيد واختيار المرحلة -->
+  <div id="confirm-section" class="hidden">
+    <h3 id="welcome-student-name"></h3>
+    
+    <div class="input-group">
+      <label>تأكيد المرحلة الدراسية:</label>
+      <select id="student-stage-select" disabled style="background:#f0f0f0;"></select>
+    </div>
+
+    <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; margin: 15px 0;">
+      <p style="margin-top:0;">⚠️ <b>تعليمات المهمة:</b></p>
+      <ul style="padding-right: 20px; margin-bottom: 0;">
+        <li>لديك <b>محاولة واحدة فقط</b> لأداء هذا الاختبار.</li>
+        <li>الزمن المحدد للامتحان هو <b>15 دقيقة</b>.</li>
+        <li><b>ممنوع الخروج من الصفحة:</b> إغلاق الصفحة أو المغادرة لأكثر من 5 ثوانٍ سيؤدي لتسليم الامتحان تلقائياً!</li>
+      </ul>
+    </div>
+    <button class="btn btn-success" onclick="startExamActual()">تأكيد وبدء الاختبار الآن 🚀</button>
+  </div>
+
+  <!-- 3. شاشة الامتحان -->
+  <div id="exam-section" class="hidden">
+    <div class="timer-box" id="timer-display">الوقت المتبقي: 15:00</div>
+    <button class="btn btn-danger" style="margin-bottom: 15px;" onclick="confirmExitExam()">خروج وإنهاء الامتحان 🚪</button>
+    <div id="questions-container">جاري تحميل الأسئلة...</div>
+    <button class="btn btn-success" style="margin-top:15px;" onclick="submitExam('manual')">تسليم وإرسال الإجابات</button>
+  </div>
+
+  <!-- 4. شاشة النتيجة والمراجعة -->
+  <div id="result-section" class="hidden">
+    <h3>تم إنهاء الاختبار 📊</h3>
+    <div id="score-display" style="font-size: 24px; text-align: center; margin: 15px 0; font-weight: bold; color: var(--success-color);"></div>
+    <p id="exit-reason-msg" style="text-align:center; color:var(--danger-color); font-weight:bold;"></p>
+    <hr>
+    <h4>مراجعة الإجابات الصحيحة:</h4>
+    <div id="review-container"></div>
+    <button class="btn" onclick="location.reload()" style="margin-top:15px;">العودة للرئيسية</button>
+  </div>
+
+  <!-- 5. تسجيل دخول المعلم -->
+  <div id="admin-login-section" class="hidden">
+    <h3>تسجيل دخول المعلم</h3>
+    <div class="input-group">
+      <label>أدخل كود المعلم الخاص بك:</label>
+      <input type="password" id="admin-pass" placeholder="أدخل الكود الخاص بك">
+    </div>
+    <button class="btn" onclick="loginAdmin()">دخول</button>
+    <button class="btn btn-danger" style="margin-top:10px;" onclick="location.reload()">إلغاء</button>
+  </div>
+
+  <!-- 6. لوحة تحكم المعلم -->
+  <div id="admin-dashboard" class="hidden">
+    <h3>لوحة إعداد الاختبارات والأكواد</h3>
+    <div id="teacher-info-badge" class="teacher-badge"></div>
+
+    <div id="admin-main-menu">
+      <button class="btn" onclick="showSubSection('add-question-section')">➕ إضافة سؤال جديد</button>
+      <button class="btn" onclick="showSubSection('manage-questions-section')">📝 إدارة وحذف الأسئلة (والإحصائيات)</button>
+      <button class="btn" onclick="showSubSection('manage-students-section')">👥 إدارة أكواد الطلاب</button>
+      <button class="btn" onclick="showSubSection('view-results-section')">📈 عرض درجات الطلاب</button>
+      <button class="btn btn-admin" style="margin-top:20px; width: 100%;" onclick="location.reload()">تسجيل الخروج</button>
+    </div>
+
+    <!-- إضافة سؤال -->
+    <div id="add-question-section" class="hidden" style="margin-top: 20px;">
+      <h4>إضافة سؤال جديد</h4>
+      <div class="input-group">
+        <label>المرحلة الدراسية الموجه لها السؤال:</label>
+        <select id="q-stage-select" class="stages-dropdown"></select>
+      </div>
+      <div class="input-group"><label>نص السؤال:</label><input type="text" id="q-text" placeholder="e.g. She ___ to school yesterday."></div>
+      <div class="input-group"><label>اختيار A:</label><input type="text" id="q-opt-a" placeholder="go"></div>
+      <div class="input-group"><label>اختيار B:</label><input type="text" id="q-opt-b" placeholder="went"></div>
+      <div class="input-group"><label>اختيار C:</label><input type="text" id="q-opt-c" placeholder="gone"></div>
+      <div class="input-group"><label>اختيار D:</label><input type="text" id="q-opt-d" placeholder="goes"></div>
+      <div class="input-group">
+        <label>الإجابة الصحيحة:</label>
+        <select id="q-correct">
+          <option value="0">Option A</option>
+          <option value="1">Option B</option>
+          <option value="2">Option C</option>
+          <option value="3">Option D</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="saveQuestion(false)">➕ إضافة سؤال آخر</button>
+        <button class="btn btn-warning" onclick="saveQuestion(true)">📌 إنهاء ونشر الاختبار</button>
+        <button class="btn btn-danger" onclick="backToAdminMenu()">🚪 العودة للوحة التحكم</button>
+      </div>
+    </div>
+
+    <!-- إدارة وحذف الأسئلة وعدد الاختبارات -->
+    <div id="manage-questions-section" class="hidden" style="margin-top: 20px;">
+      <h4>الأسئلة والإحصائيات الخاصة بك</h4>
+      
+      <div class="stats-card">
+        <h5 style="margin-top:0; text-align:center;">إحصائيات الأسئلة والاختبارات المضافة:</h5>
+        <p id="total-questions-count" style="text-align:center; font-size:18px; font-weight:bold; color:var(--primary-color); margin:5px 0;"></p>
+        <div id="stage-breakdown" style="font-size:14px; margin-top:10px;"></div>
+      </div>
+
+      <div class="input-group">
+        <label>تصفية الأسئلة حسب المرحلة:</label>
+        <select id="filter-questions-stage" onchange="loadQuestionsList()">
+          <option value="ALL">عرض جميع المراحل</option>
+        </select>
+      </div>
+      <div id="teacher-questions-list">جاري تحميل الأسئلة...</div>
+      <button class="btn btn-danger" style="margin-top:15px;" onclick="backToAdminMenu()">🚪 العودة للوحة التحكم</button>
+    </div>
+
+    <!-- إضافة وإدارة أكواد الطلاب -->
+    <div id="manage-students-section" class="hidden" style="margin-top: 20px;">
+      <h4>إضافة كود طالب جديد</h4>
+      <div class="input-group"><label>اسم الطالب:</label><input type="text" id="stu-name" placeholder="أحمد محمد"></div>
+      <div class="input-group"><label>الكود المخصص للطالب:</label><input type="text" id="stu-code" placeholder="أدخل كود الطالب"></div>
+      <div class="input-group">
+        <label>المرحلة الدراسية للطالب:</label>
+        <select id="stu-stage-select" class="stages-dropdown"></select>
+      </div>
+      <button class="btn btn-success" onclick="saveStudent()">حفظ الطالب</button>
+      <button class="btn btn-danger" style="margin-top:10px;" onclick="backToAdminMenu()">🚪 العودة للوحة التحكم</button>
+      
+      <h5 style="margin-top:20px;">الطلاب المضافون تحت كودك:</h5>
+      <div id="students-list"></div>
+    </div>
+
+    <!-- عرض النتائج -->
+    <div id="view-results-section" class="hidden" style="margin-top: 20px;">
+      <h4>سجل درجات طلابك</h4>
+      
+      <div class="input-group">
+        <label>اختر المرحلة الدراسية لفلترة النتائج:</label>
+        <select id="filter-results-stage" onchange="loadResultsTable()">
+          <option value="ALL">عرض جميع المراحل</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الطالب</th>
+            <th>الكود</th>
+            <th>المرحلة</th>
+            <th>الدرجة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="results-table-body"></tbody>
+      </table>
+
+      <button class="btn btn-danger" style="margin-top:15px;" onclick="backToAdminMenu()">🚪 العودة للوحة التحكم</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // قائمة المعلمين المعتمدين فقط
+  const ALLOWED_TEACHERS = ["5010", "01001476898"];
+
+  const stagesList = [
+    "الأول الابتدائي", "الثاني الابتدائي", "الثالث الابتدائي",
+    "الرابع الابتدائي", "الخامس الابتدائي", "السادس الابتدائي",
+    "الأول إعدادي", "الثاني إعدادي", "الثالث إعدادي",
+    "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"
+  ];
+
+  function populateStages() {
+    const dropdowns = document.querySelectorAll('.stages-dropdown, #student-stage-select');
+    dropdowns.forEach(select => {
+      select.innerHTML = stagesList.map(st => `<option value="${st}">${st}</option>`).join('');
+    });
+
+    const filterSelect = document.getElementById('filter-results-stage');
+    if(filterSelect) {
+      filterSelect.innerHTML = `<option value="ALL">عرض جميع المراحل</option>` + 
+        stagesList.map(st => `<option value="${st}">${st}</option>`).join('');
+    }
+
+    const filterQSelect = document.getElementById('filter-questions-stage');
+    if(filterQSelect) {
+      filterQSelect.innerHTML = `<option value="ALL">عرض جميع المراحل</option>` + 
+        stagesList.map(st => `<option value="${st}">${st}</option>`).join('');
+    }
+  }
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAvDdo4V5fTqtFkbJvFyy6U0-_6KRGxHLA",
+    authDomain: "englishquiz-6200f.firebaseapp.com",
+    databaseURL: "https://englishquiz-6200f-default-rtdb.firebaseio.com",
+    projectId: "englishquiz-6200f",
+    storageBucket: "englishquiz-6200f.firebasestorage.app",
+    messagingSenderId: "561702887278",
+    appId: "1:561702887278:web:850118cfbf7bc882a6ab7f",
+    measurementId: "G-W3DRN18V3G"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let currentStudent = null;
+  let currentTeacherCode = null; 
+  let loadedQuestions = [];
+  let timerInterval = null;
+  let timeRemaining = 15 * 60;
+  let awayTimeout = null;
+  let isExamActive = false;
+
+  window.onload = function() {
+    populateStages();
+  };
+
+  function hideAllSections() {
+    const sections = ['student-login-section', 'confirm-section', 'exam-section', 'result-section', 'admin-login-section', 'admin-dashboard'];
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+  }
+
+  function showSection(id) {
+    hideAllSections();
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function showSubSection(id) {
+    ['add-question-section', 'manage-questions-section', 'manage-students-section', 'view-results-section'].forEach(sec => {
+      document.getElementById(sec).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    if(id === 'view-results-section') loadResultsTable();
+    if(id === 'manage-questions-section') loadQuestionsList();
+  }
+
+  function backToAdminMenu() {
+    ['add-question-section', 'manage-questions-section', 'manage-students-section', 'view-results-section'].forEach(sec => {
+      document.getElementById(sec).classList.add('hidden');
+    });
+  }
+
+  function checkStudentCode() {
+    const code = document.getElementById('student-code-input').value.trim().toUpperCase();
+    if (!code) { alert('أدخل الكود الخاص بك!'); return; }
+
+    db.ref('students/' + code).once('value', (snapshot) => {
+      const student = snapshot.val();
+      if (!student) { alert('الكود غير صحيح! يرجى التأكد من الكود المأخوذ من المعلم.'); return; }
+
+      db.ref('results/' + code).once('value', (resSnap) => {
+        if (resSnap.exists()) {
+          alert('⚠️ لقد استنفذت محاولتك في أداء هذا الامتحان بالفعل!');
+          return;
+        }
+        currentStudent = student;
+        document.getElementById('welcome-student-name').innerText = `أهلاً بك يا ${student.name} 👋`;
+        if(student.stage) {
+          document.getElementById('student-stage-select').value = student.stage;
+        }
+        showSection('confirm-section');
+      });
+    });
+  }
+
+  function startExamActual() {
+    const selectedStage = document.getElementById('student-stage-select').value;
+    const teacherCode = currentStudent.teacherCode;
+    
+    db.ref('questions').once('value', (qSnap) => {
+      const qData = qSnap.val();
+      if (!qData) { alert('لا توجد أسئلة مضافة للامتحان حالياً!'); return; }
+
+      const allQuestions = Object.values(qData);
+      
+      loadedQuestions = allQuestions.filter(q => q.stage === selectedStage && q.teacherCode === teacherCode);
+
+      if (loadedQuestions.length === 0) {
+        alert(`لا توجد أسئلة مضافة حتى الآن من معلمك لمرحلة (${selectedStage})!`);
+        return;
+      }
+
+      showSection('exam-section');
+      document.getElementById('admin-btn').classList.add('hidden');
+      isExamActive = true;
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = loadedQuestions.map((q, index) => `
+        <div class="question-card">
+          <p style="font-size: 17px; margin-top:0;"><b>س${index + 1}:</b> ${q.text}</p>
+          ${q.options.map((opt, optIndex) => `
+            <label class="option-label">
+              <input type="radio" name="q_${index}" value="${optIndex}"> ${opt}
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+
+      startTimer();
+    });
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      timeRemaining--;
+      let mins = Math.floor(timeRemaining / 60);
+      let secs = timeRemaining % 60;
+      document.getElementById('timer-display').innerText = `الوقت المتبقي: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+      if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        alert('⏰ انتهى الوقت المحدد للامتحان!');
+        submitExam('timeout');
+      }
+    }, 1000);
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (!isExamActive) return;
+
+    if (document.hidden) {
+      awayTimeout = setTimeout(() => {
+        if (isExamActive) {
+          alert('🚨 لقد خرجت من صفحة الامتحان لأكثر من 5 ثوانٍ! تم إنهاء الامتحان وتسليم إجاباتك.');
+          submitExam('cheating');
+        }
+      }, 5000);
+    } else {
+      if (awayTimeout) clearTimeout(awayTimeout);
+    }
+  });
+
+  function confirmExitExam() {
+    if (confirm('هل أنت تأكد من رغبتك في الخروج وإنهاء الامتحان الآن؟')) {
+      submitExam('manual');
+    }
+  }
+
+  function submitExam(reason) {
+    if (!isExamActive) return;
+    isExamActive = false;
+    clearInterval(timerInterval);
+    if (awayTimeout) clearTimeout(awayTimeout);
+
+    let score = 0;
+    let userAnswers = [];
+
+    loadedQuestions.forEach((q, index) => {
+      const selected = document.querySelector(`input[name="q_${index}"]:checked`);
+      const selectedVal = selected ? parseInt(selected.value) : -1;
+      userAnswers.push(selectedVal);
+
+      if (selectedVal === parseInt(q.correct)) {
+        score++;
+      }
+    });
+
+    db.ref('results/' + currentStudent.code).set({
+      score: score,
+      total: loadedQuestions.length,
+      reason: reason,
+      teacherCode: currentStudent.teacherCode,
+      date: new Date().toLocaleDateString('ar-EG')
+    }, (err) => {
+      if (!err) {
+        showSection('result-section');
+        
+        let reasonMsg = "";
+        if (reason === 'timeout') reasonMsg = "انتهى الوقت المحدد للامتحان!";
+        else if (reason === 'cheating') reasonMsg = "تم تسليم الامتحان تلقائياً لمغادرة الصفحة!";
+        document.getElementById('exit-reason-msg').innerText = reasonMsg;
+
+        document.getElementById('score-display').innerText = `درجتك النهائية: ${score} من ${loadedQuestions.length}`;
+
+        const reviewContainer = document.getElementById('review-container');
+        reviewContainer.innerHTML = loadedQuestions.map((q, index) => {
+          const uAns = userAnswers[index];
+          const isCorrect = uAns === parseInt(q.correct);
+          const uAnsText = uAns !== -1 ? q.options[uAns] : "لم تجب";
+          const correctAnsText = q.options[q.correct];
+
+          return `
+            <div class="review-card" style="border-right: 5px solid ${isCorrect ? 'var(--success-color)' : 'var(--danger-color)'};">
+              <p style="margin-top:0;"><b>س${index + 1}: ${q.text}</b></p>
+              <p style="margin:5px 0;">إجابتك: <span class="${isCorrect ? 'user-ans' : 'wrong-text'}">${uAnsText} ${isCorrect ? '✓' : '✗'}</span></p>
+              ${!isCorrect ? `<p style="margin:5px 0;">الإجابة الصحيحة: <span class="correct-ans">${correctAnsText}</span></p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    });
+  }
+
+  function showAdminLogin() { showSection('admin-login-section'); }
+
+  function loginAdmin() {
+    const pass = document.getElementById('admin-pass').value.trim();
+    if (ALLOWED_TEACHERS.includes(pass)) {
+      currentTeacherCode = pass; 
+      document.getElementById('teacher-info-badge').innerHTML = `👨‍🏫 أهلاً بك يا معلم! <br> كود المعلم الخاص بك: <code>${currentTeacherCode}</code>`;
+      showSection('admin-dashboard');
+      loadStudentsList();
+    } else {
+      alert('❌ كود المعلم غير صحيح! يرجى إدخال الكود المخصص لك.');
+    }
+  }
+
+  function saveQuestion(isFinishExam = false) {
+    const stage = document.getElementById('q-stage-select').value;
+    const text = document.getElementById('q-text').value.trim();
+    const optA = document.getElementById('q-opt-a').value.trim();
+    const optB = document.getElementById('q-opt-b').value.trim();
+    const optC = document.getElementById('q-opt-c').value.trim();
+    const optD = document.getElementById('q-opt-d').value.trim();
+    const correct = parseInt(document.getElementById('q-correct').value);
+
+    if (text || optA || optB || optC || optD) {
+      if (!text || !optA || !optB || !optC || !optD) {
+        alert('يرجى إكمال جميع بيانات السؤال الحالي أولاً!');
+        return;
+      }
+
+      db.ref('questions').push({ 
+        teacherCode: currentTeacherCode,
+        stage: stage,
+        text: text, 
+        options: [optA, optB, optC, optD], 
+        correct: correct 
+      }, (err) => {
+        if (!err) {
+          clearQuestionForm();
+          if(isFinishExam) {
+            alert('🎉 تم حفظ السؤال بنجاح ونشر الاختبار لمرحلة: ' + stage);
+            backToAdminMenu();
+          } else {
+            alert('✅ تم حفظ السؤال! يمكنك الآن كتابة السؤال التالي.');
+          }
+        }
+      });
+    } else {
+      if(isFinishExam) {
+        alert('📌 تم نشر وتأكيد الاختبار لمرحلة: ' + stage);
+        backToAdminMenu();
+      } else {
+        alert('اكتب نص السؤال والخيارات أولاً!');
+      }
+    }
+  }
+
+  function clearQuestionForm() {
+    document.getElementById('q-text').value = '';
+    document.getElementById('q-opt-a').value = '';
+    document.getElementById('q-opt-b').value = '';
+    document.getElementById('q-opt-c').value = '';
+    document.getElementById('q-opt-d').value = '';
+  }
+
+  function loadQuestionsList() {
+    const selectedFilterStage = document.getElementById('filter-questions-stage').value;
+    const container = document.getElementById('teacher-questions-list');
+
+    db.ref('questions').on('value', (snapshot) => {
+      const data = snapshot.val();
+      container.innerHTML = '';
+      if (!data) {
+        container.innerHTML = '<p style="text-align:center;">لا توجد أسئلة مضافة بعد.</p>';
+        updateStats({});
+        return;
+      }
+
+      let teacherQs = [];
+      let allTeacherQs = [];
+
+      Object.keys(data).forEach(key => {
+        const q = data[key];
+        if (q.teacherCode === currentTeacherCode) {
+          allTeacherQs.push(q);
+          if (selectedFilterStage === 'ALL' || q.stage === selectedFilterStage) {
+            teacherQs.push({ id: key, ...q });
+          }
+        }
+      });
+
+      updateStats(allTeacherQs);
+
+      if (teacherQs.length === 0) {
+        container.innerHTML = '<p style="text-align:center;">لا توجد أسئلة تطابق الفلتر المحدد.</p>';
+        return;
+      }
+
+      container.innerHTML = teacherQs.map((q, index) => `
+        <div class="question-card" style="position:relative;">
+          <p style="margin-top:0;"><b>المرحلة:</b> ${q.stage}</p>
+          <p><b>س${index + 1}: ${q.text}</b></p>
+          <ul style="padding-right: 20px;">
+            ${q.options.map((opt, i) => `<li style="${i === parseInt(q.correct) ? 'color:var(--success-color); font-weight:bold;' : ''}">${opt} ${i === parseInt(q.correct) ? '✓ (إجابة صحيحة)' : ''}</li>`).join('')}
+          </ul>
+          <button class="delete-btn" style="margin-top:10px;" onclick="deleteQuestion('${q.id}')">🗑️ حذف هذا السؤال</button>
+        </div>
+      `).join('');
+    });
+  }
+
+  function updateStats(allTeacherQs) {
+    const totalCountEl = document.getElementById('total-questions-count');
+    const breakdownEl = document.getElementById('stage-breakdown');
+    
+    const total = allTeacherQs.length;
+    totalCountEl.innerText = `إجمالي عدد أسئلة الاختبارات المضافة: ${total}`;
+
+    let countsByStage = {};
+    allTeacherQs.forEach(q => {
+      countsByStage[q.stage] = (countsByStage[q.stage] || 0) + 1;
+    });
+
+    let html = '<b>توزيع الأسئلة حسب المرحلة:</b><ul style="margin:5px 0; padding-right:20px;">';
+    let hasStages = false;
+    for (const stage in countsByStage) {
+      hasStages = true;
+      html += `<li>${stage}: <b>${countsByStage[stage]} أسئلة</b></li>`;
+    }
+    html += '</ul>';
+
+    breakdownEl.innerHTML = hasStages ? html : 'لا توجد أسئلة مضافة في أي مرحلة بعد.';
+  }
+
+  function deleteQuestion(qId) {
+    if (confirm('هل أنت تأكد من رغبتك في حذف هذا السؤال؟')) {
+      db.ref('questions/' + qId).remove();
+    }
+  }
+
+  function saveStudent() {
+    const name = document.getElementById('stu-name').value.trim();
+    const code = document.getElementById('stu-code').value.trim().toUpperCase();
+    const stage = document.getElementById('stu-stage-select').value;
+
+    if (!name || !code) { alert('أدخل اسم الطالب والكود!'); return; }
+
+    db.ref('students/' + code).set({ 
+      name: name, 
+      code: code, 
+      stage: stage, 
+      teacherCode: currentTeacherCode 
+    }, (err) => {
+      if (!err) {
+        alert('تم حفظ الطالب بنجاح وربطه بحسابك!');
+        document.getElementById('stu-name').value = '';
+        document.getElementById('stu-code').value = '';
+      }
+    });
+  }
+
+  function loadStudentsList() {
+    db.ref('students').on('value', (snapshot) => {
+      const data = snapshot.val();
+      const list = document.getElementById('students-list');
+      list.innerHTML = '';
+      if (data) {
+        const myStudents = Object.values(data).filter(s => s.teacherCode === currentTeacherCode);
+        if (myStudents.length === 0) {
+          list.innerHTML = '<p style="text-align:center; color:#777;">لا يوجد طلاب مضافون تحت كودك بعد.</p>';
+          return;
+        }
+        myStudents.forEach(s => {
+          list.innerHTML += `
+            <div class="student-item">
+              <div>
+                <b>${s.name}</b> (الكود: <code>${s.code}</code>) - <small>${s.stage || 'غير محدد'}</small>
+              </div>
+              <button class="delete-btn" onclick="deleteStudent('${s.code}')">🗑️ حذف</button>
+            </div>
+          `;
+        });
+      }
+    });
+  }
+
+  function deleteStudent(code) {
+    if (confirm(`هل أنت تأكد من حذف الطالب صاحب الكود (${code}) نهائياً؟`)) {
+      db.ref('students/' + code).remove();
+      db.ref('results/' + code).remove();
+    }
+  }
+
+  function loadResultsTable() {
+    const selectedFilterStage = document.getElementById('filter-results-stage').value;
+
+    db.ref('results').on('value', (resSnap) => {
+      const results = resSnap.val() || {};
+      db.ref('students').once('value', (stuSnap) => {
+        const students = stuSnap.val() || {};
+        const tbody = document.getElementById('results-table-body');
+        tbody.innerHTML = '';
+
+        let myStudents = Object.values(students).filter(s => s.teacherCode === currentTeacherCode);
+
+        if (selectedFilterStage !== 'ALL') {
+          myStudents = myStudents.filter(s => s.stage === selectedFilterStage);
+        }
+
+        if (myStudents.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5">لا يوجد طلاب مضافون لك في هذه المرحلة حتى الآن</td></tr>`;
+          return;
+        }
+
+        myStudents.forEach(s => {
+          const res = results[s.code];
+          const scoreText = res ? `${res.score} / ${res.total}` : 'لم يمتحن بعد';
+          
+          let actionBtn = res ? `<button class="delete-btn" onclick="resetStudentExam('${s.code}')">إعادة محاولة</button>` : '-';
+
+          tbody.innerHTML += `
+            <tr>
+              <td>${s.name}</td>
+              <td>${s.code}</td>
+              <td>${s.stage || '-'}</td>
+              <td>${scoreText}</td>
+              <td>${actionBtn}</td>
+            </tr>`;
+        });
+      });
+    });
+  }
+
+  function resetStudentExam(code) {
+    if(confirm('هل انت متأكد من مسح النتيجة والسماح للطالب بإعادة الامتحان؟')) {
+      db.ref('results/' + code).remove();
+    }
+  }
+</script>
+
+</body>
+</html>
